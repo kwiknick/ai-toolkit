@@ -11,7 +11,7 @@ used: false
 ---
 
 ## Snippet
-<anonymized code — no company names, internal URLs, real identifiers>
+<anonymized code, no company names, internal URLs, real identifiers>
 
 ## What made this a real problem
 <1-2 sentences of context>
@@ -19,7 +19,7 @@ used: false
 
 **Before committing anything here: scrub it.** No company-specific
 names, internal hostnames, credentials, or personally identifying
-details — see the repo README's rules.
+details. See the repo README's rules.
 
 `/pr-review-harden`'s escalation probe (Phase 2) draws from here about
 25% of the time when an unused (`used: false`) seed exists for the

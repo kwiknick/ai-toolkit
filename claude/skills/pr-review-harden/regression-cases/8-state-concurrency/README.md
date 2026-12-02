@@ -26,6 +26,6 @@ status: active
 Cases here are locked: every `/pr-review-harden` run's regression sweep
 (Phase 1) re-tests every file in this directory against a fresh
 subagent given `shared-review-discipline.md` plus
-`pr-review/factors/8-state-concurrency.md` — the same isolated shape a real factor
+`pr-review/factors/8-state-concurrency.md`, the same isolated shape a real factor
 subagent runs in. A case that stops being caught is a drift alarm, not
 a new escalation miss.

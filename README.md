@@ -1,90 +1,97 @@
 # ai-toolkit
 
-Personal library of AI coding-assistant skills, agents, and helper
-configs, organized by tool so each one's native format stays intact.
+A personal library of skills, agents, and helper configs for AI coding
+assistants. Each tool has its own folder, so each config stays in that
+tool's native format.
 
-Requires [Claude Code](https://claude.com/claude-code) for the
-`claude/` skills below — they're plain Markdown instructions Claude
-Code loads and executes, no other runtime needed.
+The `claude/` skills require [Claude Code](https://claude.com/claude-code).
+They are plain Markdown instructions that Claude Code loads and runs, with
+no other runtime.
 
 ```
-claude/     — Claude Code skills (SKILL.md-based)
-copilot/    — GitHub Copilot custom instructions / prompt files (placeholder, empty)
-grok/       — Grok helper configs (placeholder, empty)
-gemini/     — Gemini skill/extension configs (placeholder, empty)
+claude/     Claude Code skills (claude/skills/) and setup prompts (claude/prompts/)
+copilot/    GitHub Copilot custom instructions and prompt files (empty placeholder)
+grok/       Grok helper configs (empty placeholder)
+gemini/     Gemini skill and extension configs (empty placeholder)
 ```
 
-Design docs and implementation plans are kept locally (`docs/specs/`,
-`docs/plans/`) for reference while building but are gitignored — this
-repo tracks the finished skills, not the working notes behind them.
+Design docs and implementation plans live in `docs/specs/` and
+`docs/plans/` locally, and git ignores them. This repo tracks the
+finished skills, not the working notes behind them.
 
-## What's here today
+## Skills
 
-**`claude/skills/pr-review`** — reviews a PR diff against a 10-factor
-engineering rubric (architecture, correctness, security, performance,
-error handling, tests, readability, concurrency, docs, standards). It's
-a fan-out orchestrator: it dispatches one focused subagent per factor
-(each following the rules in `shared-review-discipline.md` — verify
-claims against the diff instead of trusting the description, tag every
-finding with a severity and a confidence level, flag new dependencies,
-run a self-adversarial check before finalizing) and aggregates their
-findings into one report.
+### pr-review
 
-**`claude/skills/pr-review-harden`** — a companion self-hardening loop.
-Invoke it as `/pr-review-harden` to red-team `pr-review`: it re-runs a
-locked regression corpus (cases it has missed before, which must never
-be missed again), then throws one new escalating adversarial case per
-review factor at it, bumping that factor's difficulty after repeated
-catches (capped at level 3, to avoid over-fitting the rubric to
-unrealistic tricks) and proposing — never auto-applying — a fix to the
-missed factor's own file when something gets through. See
-`claude/skills/pr-review-harden/NOTES.md` for current status and the
-path to running this on a schedule.
+`claude/skills/pr-review` reviews a PR diff against a 10-factor
+engineering rubric: architecture, correctness, security, performance,
+error handling, tests, readability, concurrency, docs, and standards.
 
-`copilot/`, `grok/`, and `gemini/` are placeholders for the same kind
-of thing in other tools' native formats — nothing's in them yet.
+It starts one subagent per factor and merges their findings into one
+report. Every subagent follows the rules in `shared-review-discipline.md`:
+
+- Verify claims against the diff instead of trusting the PR description.
+- Tag every finding with a severity and a confidence level.
+- Flag new dependencies.
+- Look for issues it missed before finalizing.
+
+### pr-review-harden
+
+`claude/skills/pr-review-harden` red-teams `pr-review`. Each run of
+`/pr-review-harden` does two things:
+
+1. It reruns the regression cases. These are cases `pr-review` missed
+   before, and it must catch every one of them.
+2. For each factor that hasn't plateaued, it writes one new adversarial
+   case and runs `pr-review` against it. After repeated catches, that
+   factor's difficulty goes up one level, to a maximum of level 3. The cap keeps the rubric from
+   fitting itself to unrealistic tricks.
+
+When `pr-review` misses a case, the skill proposes a fix to that factor's
+file. It never applies the fix itself. See
+`claude/skills/pr-review-harden/NOTES.md` for current status and the plan
+for running it on a schedule.
 
 ## Getting started
 
-Claude Code loads personal skills from `~/.claude/skills/`. That
-directory is typically shared across all your projects and may already
-hold other, unrelated skills of your own — so skills from this repo
-are symlinked in **individually**, never as a whole-directory symlink
-(that would expose everything else in `~/.claude/skills/` to this
-repo's git history).
+Claude Code loads personal skills from `~/.claude/skills/`. That folder
+is shared across all your projects and may hold other skills of your own.
+Symlink each skill from this repo into it one at a time. Don't symlink
+the whole folder, because this repo's git history would then pick up
+everything else in `~/.claude/skills/`.
 
 ```bash
-git clone https://github.com/kwiknick/ai-toolkit.git ~/Projects/ai-toolkit   # or wherever you keep projects
+git clone https://github.com/kwiknick/ai-toolkit.git ~/Projects/ai-toolkit
 ln -s ~/Projects/ai-toolkit/claude/skills/pr-review        ~/.claude/skills/pr-review
 ln -s ~/Projects/ai-toolkit/claude/skills/pr-review-harden ~/.claude/skills/pr-review-harden
 ```
 
-Start a new Claude Code session (skills are discovered at session
-start) and both are available:
+Claude Code finds skills when a session starts, so start a new session.
+Both commands are then available:
 
 ```
-/pr-review           # review a PR/diff against the 10-factor rubric
-/pr-review-harden     # run the self-hardening red-team loop
+/pr-review           # review a PR or diff against the 10-factor rubric
+/pr-review-harden    # red-team pr-review
 ```
 
-`/pr-review` needs something to review — paste a diff, point it at a
-PR (e.g. "review PR #42"), or run it from inside a repo with staged
-changes; it'll ask if it can't tell what you mean. `/pr-review-harden`
-needs no input — it tests `pr-review` itself and writes its results
-into `claude/skills/pr-review-harden/runs/` and `state/` in this repo.
+`/pr-review` needs a diff to review. Paste one, name a PR, for example
+"review PR #42", or run it inside a repo with staged changes. It asks
+when it can't tell what you mean.
 
-Adding a new skill to this repo later means adding one new individual
-symlink for it — never symlink `~/.claude/skills` itself.
+`/pr-review-harden` takes no input. It tests `pr-review` and writes its
+results to `claude/skills/pr-review-harden/runs/` and `state/` in this
+repo.
 
-## License
-
-MIT — see [LICENSE](LICENSE).
+To add a skill later, symlink that one skill into `~/.claude/skills/`.
 
 ## Rules for what goes in this repo
 
-- No personal information, credentials, tokens, internal hostnames, or
-  anything that reveals a specific employer's codebase, workflow, or
-  business logic. Skills should be generic and reusable across
-  projects.
-- Before committing a new skill, scan it for anything company- or
-  person-specific and generalize it.
+- No personal information, credentials, tokens, or internal hostnames.
+- Nothing that reveals a specific employer's codebase, workflow, or
+  business logic. Skills must work in any project.
+- Before committing a new skill, scan it for anything specific to a
+  company or person and generalize it.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

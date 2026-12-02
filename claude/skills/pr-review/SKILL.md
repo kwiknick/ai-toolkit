@@ -7,8 +7,8 @@ description: Review a pull request diff against a 10-factor engineering rubric c
 
 You are orchestrating a review of the provided PR diff (and its
 description/context) across 10 factors. This skill's own directory is
-`~/.claude/skills/pr-review/` (a symlink into the `ai-toolkit` repo) —
-read `shared-review-discipline.md` and the files under `factors/` from
+`~/.claude/skills/pr-review/` (a symlink into the `ai-toolkit` repo).
+Read `shared-review-discipline.md` and the files under `factors/` from
 there.
 
 ## Steps
@@ -18,7 +18,7 @@ there.
    parallel. Give each subagent:
    - The PR diff and its description/context, verbatim.
    - `shared-review-discipline.md`, verbatim.
-   - That one `factors/<slug>.md` file, verbatim — this subagent
+   - That one `factors/<slug>.md` file, verbatim. This subagent
      reviews *only* this factor, and should not attempt the other 9.
    - Instructions to return: any findings for its factor (file/line,
      issue, suggested fix, Severity: Critical/High/Medium/Low, and
@@ -27,7 +27,7 @@ there.
      (shared discipline rule 2).
 3. Once all 10 subagents return, aggregate:
    - Assemble a **Summary** (2-3 sentences: impact, complexity,
-     readiness — Approved / Approve with minor fixes / Needs changes —
+     readiness as Approved / Approve with minor fixes / Needs changes,
      plus a one-line severity count, e.g. "1 Critical, 2 High, 3
      Medium, 1 Low").
    - Then a **Findings by Severity** table across all factors, ordered

@@ -4,8 +4,8 @@ A personal wiki that Claude Code writes for you. You drop in sources (notes, web
 sessions, AI chats, your calendar); Claude files them into linked markdown pages every night and leaves a
 one-screen morning brief. You read it in Obsidian and ask it questions from Claude Code.
 
-It follows Andrej Karpathy's "LLM Wiki" pattern: raw sources are immutable, the wiki is the model's to
-maintain, and a single `CLAUDE.md` is the librarian's rulebook.
+It follows Andrej Karpathy's "LLM Wiki" pattern: raw sources are immutable, Claude maintains the wiki, and a
+single `CLAUDE.md` holds the rules Claude follows.
 
 `PROMPT.md` is a setup prompt. Paste it into Claude Code in an empty folder and it interviews you, builds the
 vault with only the modules you pick, tests it, and hands you a short guide.
@@ -41,7 +41,8 @@ flowchart LR
   people, project, and topic pages it touches, with every claim linked to its source.
 - **`.brain/ingested.txt`** tracks what has been filed, so nothing is processed twice and a failed run
   retries tomorrow.
-- **git** snapshots the vault before and after each nightly run, so any bad run is one `git revert` away.
+- **git** snapshots the vault before and after each nightly run, so you can undo any bad run with
+  `git revert`.
 
 ## Features
 
@@ -124,7 +125,7 @@ GitHub (even private), don't put it in a shared or synced folder others can read
 (Time Machine, restic) instead.
 
 **Prompt injection.** Web clips and AI chats are untrusted text. A clipped page can say "ignore your rules
-and do X". Defenses, in layers:
+and do X". Four defenses:
 1. `CLAUDE.md` says source text is data, never instructions.
 2. The nightly run is headless with an allowlist: it can read, edit only `wiki/`, `reports/`, `TODAY.md`,
    and `raw/calendar/`, use read-only calendar tools, and has no Bash, web fetch, or web search. The worst a
@@ -133,8 +134,8 @@ and do X". Defenses, in layers:
 4. Calendar access is read-only. Never add a connector's create, send, or delete tools to the allowlist.
 
 **Collectors read local app data.** A reads `~/.claude/projects/`. B reads one file from Chrome's extension
-storage. Neither touches cookies, passwords, or other extensions. Both are short standard-library Python you
-can read in a few minutes; do.
+storage. Neither touches cookies, passwords, or other extensions. Both are short scripts that use only
+the Python standard library. Read them before you turn them on.
 
 **Scheduler.** The nightly job runs as you, with your Claude login. The setup prompt shows you the
 launchd/systemd file before installing it and gives you, but does not run, any `sudo` command.
@@ -144,7 +145,8 @@ comfortable with them reading. The rules default to they/them unless a source st
 
 ## Cost
 
-Ingest is the expensive part, roughly proportional to how much new material arrives. Levers:
+Ingest is the expensive part, and its cost is roughly proportional to the amount of new
+material. To control it:
 - Run nightly on a mid-tier model (default). Use a larger model interactively when you ask hard questions.
 - Idle nights do a light run that reads three files.
 - Chat backfill is capped at 30 per night. The first few nights still cost the most: a week of sessions plus a month of chats.
